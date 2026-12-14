@@ -9,9 +9,10 @@
          JELLYFIN12. Both builds ship as separate entries in one manifest.json
          keyed by targetAbi; the catalog routes each host to its build. -->
     <JellyfinVersion Condition="'$(JellyfinVersion)' == ''">10.11.9</JellyfinVersion>
-    <TargetFramework Condition="$(JellyfinVersion.StartsWith('12'))">net10.0</TargetFramework>
+    <TargetFramework Condition="$(JellyfinVersion.StartsWith('12')) OR $(JellyfinVersion.StartsWith('13'))">net10.0</TargetFramework>
     <TargetFramework Condition="'$(TargetFramework)' == ''">net9.0</TargetFramework>
     <DefineConstants Condition="$(JellyfinVersion.StartsWith('12'))">$(DefineConstants);JELLYFIN12</DefineConstants>
+    <DefineConstants Condition="$(JellyfinVersion.StartsWith('13'))">$(DefineConstants);JELLYFIN12;JELLYFIN13</DefineConstants>
     <!-- Per-ABI lock file: the 10.11 and 12 dependency graphs differ (net9 vs
          net10, different Jellyfin.Controller), so each ABI keeps its own
          committed lock so CI's locked-mode restore stays reproducible for both. -->
@@ -108,7 +109,7 @@
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="!$(JellyfinVersion.StartsWith('13'))">
     <!-- Pinned to 10.11.8 deliberately. The wildcard form (10.11.*) silently
          pulled 10.11.9 during a v2.4.3 release rebuild, and 10.11.9 changed
          IUserManager.Users in a way that broke the build. Bumping these to a
@@ -127,6 +128,18 @@
          supported-Jellyfin range. -->
     <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinVersion)" />
     <PackageReference Include="Jellyfin.Model" Version="$(JellyfinVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$(JellyfinVersion.StartsWith('13'))">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="../../libs/jf13/Emby.Naming.dll" Private="false" />
+    <Reference Include="../../libs/jf13/Jellyfin.Data.dll" Private="false" />
+    <Reference Include="../../libs/jf13/Jellyfin.Database.Implementations.dll" Private="false" />
+    <Reference Include="../../libs/jf13/Jellyfin.Extensions.dll" Private="false" />
+    <Reference Include="../../libs/jf13/Jellyfin.MediaEncoding.Keyframes.dll" Private="false" />
+    <Reference Include="../../libs/jf13/MediaBrowser.Common.dll" Private="false" />
+    <Reference Include="../../libs/jf13/MediaBrowser.Controller.dll" Private="false" />
+    <Reference Include="../../libs/jf13/MediaBrowser.Model.dll" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
